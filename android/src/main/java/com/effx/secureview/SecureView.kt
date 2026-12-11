@@ -1,42 +1,45 @@
 package com.effx.secureview
 
-import android.view.Window
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.views.view.ReactViewGroup
 
-/** Secures the hosting window for as long as the view is attached and [isSecureEnabled]. */
+/** Secures the hosting windows for as long as the view is attached and [isSecureEnabled]. */
 class SecureView(private val reactContext: ThemedReactContext) : ReactViewGroup(reactContext) {
   // `isAttachedToWindow` is still true during `onDetachedFromWindow`, so it cannot be used here.
   private var isAttached = false
-  private var securedWindow: Window? = null
+  private var securedWindows = emptySet<Any>()
 
   var isSecureEnabled: Boolean = true
     set(value) {
       field = value
-      updateWindow()
+      updateWindows()
     }
 
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
     isAttached = true
-    updateWindow()
+    updateWindows()
   }
 
   override fun onDetachedFromWindow() {
     super.onDetachedFromWindow()
     isAttached = false
-    updateWindow()
+    updateWindows()
   }
 
-  private fun updateWindow() {
+  private fun updateWindows() {
     val shouldSecure = isAttached && isSecureEnabled
-    if (shouldSecure == (securedWindow != null)) return
+    if (shouldSecure == securedWindows.isNotEmpty()) return
 
     if (shouldSecure) {
-      securedWindow = reactContext.getCurrentActivity()?.window?.also(SecureWindows::acquire)
+      val activityWindow = reactContext.getCurrentActivity()?.window
+      // A `Modal` has a window of its own, on top of the one of the activity.
+      val dialogRoot = rootView.takeIf { it !== activityWindow?.decorView }
+      securedWindows = setOfNotNull(activityWindow, dialogRoot)
+      securedWindows.forEach(SecureWindows::acquire)
     } else {
-      securedWindow?.let(SecureWindows::release)
-      securedWindow = null
+      securedWindows.forEach(SecureWindows::release)
+      securedWindows = emptySet()
     }
   }
 }
