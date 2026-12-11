@@ -21,10 +21,9 @@ export default defineConfig([
     rules: {
       'react/react-in-jsx-scope': 'off',
       'prettier/prettier': 'error',
-      '@react-native/no-deep-imports': 'off',
     },
   },
   {
-    ignores: ['node_modules/', 'lib/'],
+    ignores: ['node_modules/', 'lib/', 'example/dist/'],
   },
 ]);
