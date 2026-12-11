@@ -1,0 +1,98 @@
+name: Compatibility
+
+# Builds the packed library inside fresh apps on several React Native versions.
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.platform }} / RN ${{ matrix.react-native }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: android, react-native: 0.77.3, os: ubuntu-latest }
+          - { platform: android, react-native: 0.81.6, os: ubuntu-latest }
+          - { platform: android, react-native: 0.89.0, os: ubuntu-latest }
+          # React Native 0.77 does not build with Xcode 26
+          - { platform: ios-cocoapods, react-native: 0.77.3, os: macos-15 }
+          - { platform: ios-cocoapods, react-native: 0.89.0, os: macos-latest }
+          - { platform: ios-spm, react-native: 0.87.1, os: macos-latest }
+          - { platform: ios-spm, react-native: 0.89.0, os: macos-latest }
+
+    env:
+      APP_DIR: ${{ github.workspace }}/../CompatApp
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Pack library
+        run: |
+          yarn prepare
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+
+      - name: Create app
+        run: |
+          npx --yes @react-native-community/cli@21.1.2 init CompatApp --version ${{ matrix.react-native }} --directory "$APP_DIR" --pm npm --skip-git-init --install-pods false
+          cd "$APP_DIR"
+          npm install "$RUNNER_TEMP"/react-native-secure-view-*.tgz
+          cat > App.tsx <<'EOF'
+          import { Text } from 'react-native';
+          import { SecureView } from 'react-native-secure-view';
+
+          export default function App() {
+            return (
+              <SecureView>
+                <Text>Secret</Text>
+              </SecureView>
+            );
+          }
+          EOF
+
+      - name: Install JDK
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Build Android app
+        if: matrix.platform == 'android'
+        run: |
+          cd "$APP_DIR/android"
+          ./gradlew assembleDebug --no-daemon --console=plain -PreactNativeArchitectures=x86_64
+
+      - name: Build iOS app with CocoaPods
+        if: matrix.platform == 'ios-cocoapods'
+        env:
+          RCT_USE_RN_DEP: 1
+          RCT_USE_PREBUILT_RNCORE: 1
+        run: |
+          cd "$APP_DIR"
+          bundle install
+          bundle exec pod install --project-directory=ios
+          xcodebuild build -workspace ios/CompatApp.xcworkspace -scheme CompatApp -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+
+      # Release as well, because its C++ ABI differs from Debug
+      - name: Build iOS app with Swift Package Manager
+        if: matrix.platform == 'ios-spm'
+        run: |
+          cd "$APP_DIR"
+          npx react-native spm add --deintegrate --yes
+          for configuration in Debug Release; do
+            xcodebuild build -project ios/CompatApp.xcodeproj -scheme CompatApp -configuration $configuration -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+          done
