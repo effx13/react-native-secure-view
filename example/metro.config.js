@@ -12,5 +12,7 @@ const root = path.resolve(__dirname, '..');
  */
 module.exports = withMetroConfig(getDefaultConfig(__dirname), {
   root,
+  // pnpm keeps the list of workspaces out of package.json
+  workspaces: ['example'],
   dirname: __dirname,
 });

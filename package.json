@@ -32,13 +32,14 @@
     "!**/.*"
   ],
   "scripts": {
-    "example": "yarn workspace react-native-secure-view-example",
-    "test": "jest",
+    "example": "pnpm --filter react-native-secure-view-example",
+    "test": "vitest run",
     "typecheck": "tsc",
-    "lint": "eslint \"**/*.{js,ts,tsx}\"",
+    "lint": "oxlint --deny-warnings",
     "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib",
     "prepare": "bob build",
-    "release": "release-it --only-version"
+    "release": "release-it --only-version",
+    "format": "oxfmt"
   },
   "keywords": [
     "react-native",
@@ -59,65 +60,38 @@
     "registry": "https://registry.npmjs.org/"
   },
   "devDependencies": {
-    "@commitlint/config-conventional": "^21.3.0",
-    "@eslint/compat": "^2.1.1",
-    "@eslint/eslintrc": "^3.3.7",
-    "@eslint/js": "^9.39.5",
-    "@jest/globals": "^29.7.0",
-    "@react-native/babel-preset": "0.89.0",
-    "@react-native/codegen": "0.89.0",
-    "@react-native/eslint-config": "0.89.0",
-    "@react-native/jest-preset": "0.89.0",
-    "@release-it/conventional-changelog": "^12.0.2",
-    "@types/react": "^19.2.0",
-    "commitlint": "^21.3.0",
-    "del-cli": "^8.0.1",
-    "eslint": "^9.39.5",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-ft-flow": "^3.0.11",
-    "eslint-plugin-prettier": "^5.5.7",
-    "jest": "^29.7.0",
-    "lefthook": "^2.3.2",
-    "prettier": "^3.9.10",
-    "react": "19.3.0",
-    "react-native": "0.89.0",
-    "react-native-builder-bob": "^0.44.1",
-    "release-it": "^21.2.0",
-    "turbo": "^2.11.14",
-    "typescript": "^6.0.3"
+    "@react-native/babel-preset": "catalog:",
+    "@react-native/codegen": "catalog:",
+    "@release-it/conventional-changelog": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "del-cli": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "react-native-builder-bob": "catalog:",
+    "release-it": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "react": "*",
     "react-native": "*"
   },
-  "dependenciesMeta": {
-    "lefthook": {
-      "built": true
-    }
-  },
-  "workspaces": [
-    "example"
-  ],
-  "packageManager": "yarn@4.18.1",
-  "jest": {
-    "preset": "@react-native/jest-preset",
-    "modulePathIgnorePatterns": [
-      "<rootDir>/example/node_modules",
-      "<rootDir>/lib/"
-    ]
-  },
-  "commitlint": {
-    "extends": [
-      "@commitlint/config-conventional"
-    ]
-  },
+  "packageManager": "pnpm@12.29.0",
   "release-it": {
     "git": {
       "commitMessage": "chore: release ${version}",
       "tagName": "v${version}"
     },
     "npm": {
-      "publish": true
+      "publish": true,
+      "publishPackageManager": "pnpm",
+      "publishArgs": [
+        "--no-git-checks"
+      ]
     },
     "github": {
       "release": true
@@ -129,13 +103,6 @@
         }
       }
     }
-  },
-  "prettier": {
-    "quoteProps": "consistent",
-    "singleQuote": true,
-    "tabWidth": 2,
-    "trailingComma": "es5",
-    "useTabs": false
   },
   "react-native-builder-bob": {
     "source": "src",

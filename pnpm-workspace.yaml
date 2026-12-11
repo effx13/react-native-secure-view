@@ -1,0 +1,37 @@
+packages:
+  - example
+
+# With isolated installs, `pod install` writes store paths, which change with
+# every dependency update, to the Xcode project of the example app.
+nodeLinker: hoisted
+
+catalogMode: strict
+
+catalog:
+  # React Native. Update these together, along with the native files of the
+  # example app: https://react-native-community.github.io/upgrade-helper
+  '@react-native-community/cli': 21.1.2
+  '@react-native/babel-preset': 0.89.0
+  '@react-native/codegen': 0.89.0
+  '@react-native/community-cli-plugin': 0.89.0
+  '@react-native/metro-config': 0.89.0
+  '@react-native/typescript-config': 0.89.0
+  '@types/react': ^19.2.0
+  react: 19.3.0
+  react-native: 0.89.0
+  typescript: ^6.0.3
+
+  # Tooling
+  '@babel/core': ^7.25.2
+  '@babel/preset-env': ^7.25.3
+  '@babel/runtime': ^7.25.0
+  '@release-it/conventional-changelog': ^12.0.2
+  '@types/node': ^24.0.0
+  del-cli: ^8.0.1
+  oxfmt: ^0.82.0
+  oxlint: ^1.97.0
+  react-native-builder-bob: ^0.44.1
+  react-native-monorepo-config: ^0.4.0
+  release-it: ^21.2.0
+  turbo: ^2.11.14
+  vitest: ^5.1.2

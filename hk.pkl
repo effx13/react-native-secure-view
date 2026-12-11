@@ -1,0 +1,26 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+min_hk_version = "2.16.0"
+
+// Shared by the `check`, `fix` and `pre-commit` hooks. CI runs `hk check --all`.
+steps {
+  ["oxlint"] = (Builtins.ox_lint) {
+    prefix = List("pnpm", "exec")
+  }
+  ["oxfmt"] = (Builtins.oxfmt) {
+    prefix = List("pnpm", "exec")
+  }
+  ["typecheck"] {
+    glob = List("**/*.{js,mjs,ts,tsx}", "**/tsconfig*.json", "pnpm-lock.yaml")
+    check = "pnpm typecheck"
+  }
+}
+
+hooks {
+  ["commit-msg"] {
+    steps {
+      ["conventional-commit"] = Builtins.check_conventional_commit
+    }
+  }
+}

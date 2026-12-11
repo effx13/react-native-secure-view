@@ -39,13 +39,16 @@ jobs:
 
       - name: Setup
         uses: ./.github/actions/setup
+        with:
+          tools: node pnpm hk ${{ matrix.platform == 'android' && 'java' || '' }}
 
       - name: Pack library
         run: |
-          yarn prepare
-          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          pnpm pack --pack-destination "$RUNNER_TEMP"
 
+      # Outside of the checkout, where npx would mistake the CLI of the example app for an installed one
       - name: Create app
+        working-directory: ${{ runner.temp }}
         run: |
           npx --yes @react-native-community/cli@21.1.2 init CompatApp --version ${{ matrix.react-native }} --directory "$APP_DIR" --pm npm --skip-git-init --install-pods false
           cd "$APP_DIR"
@@ -62,13 +65,6 @@ jobs:
             );
           }
           EOF
-
-      - name: Install JDK
-        if: matrix.platform == 'android'
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
-        with:
-          distribution: 'zulu'
-          java-version: '17'
 
       - name: Build Android app
         if: matrix.platform == 'android'
