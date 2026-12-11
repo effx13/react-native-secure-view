@@ -12,7 +12,8 @@ import PackageDescription
 
 let package = Package(
   name: "ReactNativeSecureView",
-  platforms: [.iOS("15.1")],
+  // Not 15.1: the packages that React Native 0.87 generates around this one support 15.0.
+  platforms: [.iOS("15.0")],
   products: [
     .library(name: "ReactNativeSecureView", targets: ["ReactNativeSecureView"])
   ],
