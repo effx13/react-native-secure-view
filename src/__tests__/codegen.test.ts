@@ -1,10 +1,10 @@
 import path from 'node:path';
+import { expect, it } from '@jest/globals';
 import { TypeScriptParser } from '@react-native/codegen/lib/parsers/typescript/parser';
-import { expect, it } from 'vitest';
 
 it('generates an `enable` prop that is on by default', () => {
   const schema = new TypeScriptParser().parseFile(
-    path.join(import.meta.dirname, '..', 'SecureViewNativeComponent.ts')
+    path.join(__dirname, '..', 'SecureViewNativeComponent.ts')
   );
 
   expect(schema).toHaveProperty(

@@ -82,7 +82,7 @@ Our pre-commit hooks verify that your commit message matches this format when co
 
 ### Linting and tests
 
-We use [TypeScript](https://www.typescriptlang.org/) for type checking, [oxlint](https://oxc.rs/docs/guide/usage/linter) for linting, [oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting, and [Vitest](https://vitest.dev/) for testing.
+We use [TypeScript](https://www.typescriptlang.org/) for type checking, [oxlint](https://oxc.rs/docs/guide/usage/linter) for linting, [oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting, and [Jest](https://jestjs.io/) for testing.
 
 Our pre-commit hooks, managed with [hk](https://hk.jdx.dev/), fix and verify the staged files when committing.
 
@@ -104,7 +104,7 @@ The `package.json` file contains various scripts for common tasks:
 - `pnpm typecheck`: type-check files with TypeScript.
 - `pnpm lint`: lint files with oxlint.
 - `pnpm format`: format files with oxfmt.
-- `pnpm test`: run unit tests with Vitest.
+- `pnpm test`: run unit tests with Jest.
 - `pnpm example start`: start the Metro server for the example app.
 - `pnpm example android`: run the example app on Android.
 - `pnpm example ios`: run the example app on iOS.

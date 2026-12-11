@@ -7,7 +7,7 @@
     "oxc",
     "react",
     "import",
-    "vitest"
+    "jest"
   ],
   "categories": {
     "correctness": "error",

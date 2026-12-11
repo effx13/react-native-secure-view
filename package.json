@@ -33,7 +33,7 @@
   ],
   "scripts": {
     "example": "pnpm --filter react-native-secure-view-example",
-    "test": "vitest run",
+    "test": "jest",
     "typecheck": "tsc",
     "lint": "oxlint --deny-warnings",
     "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib",
@@ -60,12 +60,16 @@
     "registry": "https://registry.npmjs.org/"
   },
   "devDependencies": {
+    "@babel/core": "catalog:",
+    "@jest/globals": "catalog:",
     "@react-native/babel-preset": "catalog:",
     "@react-native/codegen": "catalog:",
+    "@react-native/jest-preset": "catalog:",
     "@release-it/conventional-changelog": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "del-cli": "catalog:",
+    "jest": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "react": "catalog:",
@@ -73,14 +77,19 @@
     "react-native-builder-bob": "catalog:",
     "release-it": "catalog:",
     "turbo": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   },
   "peerDependencies": {
     "react": "*",
     "react-native": "*"
   },
   "packageManager": "pnpm@12.29.0",
+  "jest": {
+    "preset": "@react-native/jest-preset",
+    "modulePathIgnorePatterns": [
+      "<rootDir>/lib/"
+    ]
+  },
   "release-it": {
     "git": {
       "commitMessage": "chore: release ${version}",
