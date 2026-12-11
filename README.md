@@ -14,6 +14,17 @@ A React Native component that protects content from screenshots and screen recor
 npm install react-native-secure-view
 ```
 
+On iOS, finish with the command for the dependency manager your app uses:
+
+```sh
+npx react-native spm update  # Swift Package Manager (React Native 0.87+)
+npx pod-install              # CocoaPods
+```
+
+### Requirements
+
+- React Native 0.77 or newer, with the New Architecture enabled
+
 ## Usage
 
 Wrap the content you want to protect from screenshots and screen recordings:
@@ -66,7 +77,7 @@ function App() {
 
 ### iOS
 
-Uses `UITextField` with `secureTextEntry` property to provide component-level protection:
+Hosts the content inside the private canvas view of a secure `UITextField` to provide component-level protection:
 
 - **Screenshots**: Only the `SecureView` component appears blank/hidden in the captured image
 - **Screen recording**: Only the `SecureView` component appears blank during recording (rest of the screen remains visible)
@@ -87,6 +98,7 @@ Applies `WindowManager.LayoutParams.FLAG_SECURE` to the activity window:
 ### iOS
 
 - **Component-level only**: Protection is limited to the specific `SecureView` component area, not the entire screen
+- **Undocumented behavior**: iOS has no public API to block screenshots, so verify the protection when a new iOS version comes out
 
 ### Android
 
