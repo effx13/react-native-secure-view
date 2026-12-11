@@ -10,25 +10,17 @@ import com.facebook.react.viewmanagers.SecureViewManagerInterface
 
 @ReactModule(name = SecureViewManager.NAME)
 class SecureViewManager : ViewGroupManager<SecureView>(), SecureViewManagerInterface<SecureView> {
-  private val mDelegate: ViewManagerDelegate<SecureView> = SecureViewManagerDelegate(this)
+  private val delegate: ViewManagerDelegate<SecureView> = SecureViewManagerDelegate(this)
 
-  override fun getDelegate(): ViewManagerDelegate<SecureView> {
-    return mDelegate
-  }
+  override fun getDelegate(): ViewManagerDelegate<SecureView> = delegate
 
-  override fun getName(): String {
-    return NAME
-  }
+  override fun getName(): String = NAME
 
-  override fun createViewInstance(context: ThemedReactContext): SecureView {
-    return SecureView(context).apply {
-      isSecureEnabled = true
-    }
-  }
+  override fun createViewInstance(context: ThemedReactContext): SecureView = SecureView(context)
 
   @ReactProp(name = "enable", defaultBoolean = true)
-  override fun setEnable(view: SecureView, enable: Boolean) {
-    view.isSecureEnabled = enable
+  override fun setEnable(view: SecureView, value: Boolean) {
+    view.isSecureEnabled = value
   }
 
   companion object {

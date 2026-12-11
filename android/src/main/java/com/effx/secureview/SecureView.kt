@@ -1,41 +1,42 @@
 package com.effx.secureview
 
-import android.content.Context
-import android.view.WindowManager
-import android.widget.FrameLayout
+import android.view.Window
 import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.views.view.ReactViewGroup
 
-class SecureView(context: Context) : FrameLayout(context) {
-  private var _isPreventingCapture: Boolean = false
+/** Secures the hosting window for as long as the view is attached and [isSecureEnabled]. */
+class SecureView(private val reactContext: ThemedReactContext) : ReactViewGroup(reactContext) {
+  // `isAttachedToWindow` is still true during `onDetachedFromWindow`, so it cannot be used here.
+  private var isAttached = false
+  private var securedWindow: Window? = null
 
-  var isSecureEnabled: Boolean
-    get() = _isPreventingCapture
+  var isSecureEnabled: Boolean = true
     set(value) {
-      if (_isPreventingCapture == value) return
-      _isPreventingCapture = value
-
-      try {
-        val activity = (context as? ThemedReactContext)?.currentActivity
-        activity?.window?.let { window ->
-          if (value) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-          } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-          }
-        }
-      } catch (e: Exception) {
-        e.printStackTrace()
-      }
+      field = value
+      updateWindow()
     }
+
+  override fun onAttachedToWindow() {
+    super.onAttachedToWindow()
+    isAttached = true
+    updateWindow()
+  }
 
   override fun onDetachedFromWindow() {
     super.onDetachedFromWindow()
+    isAttached = false
+    updateWindow()
+  }
 
-    try {
-      val activity = (context as? ThemedReactContext)?.currentActivity
-      activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-    } catch (e: Exception) {
-      e.printStackTrace()
+  private fun updateWindow() {
+    val shouldSecure = isAttached && isSecureEnabled
+    if (shouldSecure == (securedWindow != null)) return
+
+    if (shouldSecure) {
+      securedWindow = reactContext.getCurrentActivity()?.window?.also(SecureWindows::acquire)
+    } else {
+      securedWindow?.let(SecureWindows::release)
+      securedWindow = null
     }
   }
 }
