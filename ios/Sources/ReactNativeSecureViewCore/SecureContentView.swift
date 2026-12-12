@@ -45,10 +45,15 @@ public final class SecureContentView: UIView {
     fatalError("init(coder:) is not supported")
   }
 
-  /// Only React children are touch targets; everything else falls through to the component view.
+  /// Only React children are touch targets, also where they overflow this view. Everything else
+  /// falls through to the component view.
   public override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-    let target = super.hitTest(point, with: event)
-    return target === self || target === canvas || target === container ? nil : target
+    for child in container.subviews.reversed() {
+      if let target = child.hitTest(child.convert(point, from: self), with: event) {
+        return target
+      }
+    }
+    return nil
   }
 
   private func attachContainer() {

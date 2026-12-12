@@ -1,6 +1,6 @@
 # react-native-secure-view
 
-A React Native component that protects content from screenshots and screen recordings. On iOS, you can selectively protect specific components while keeping the rest of the screen visible. Android provides full-screen protection.
+A React Native component that protects content from screenshots and screen recordings. Only the content you wrap is hidden; the rest of the screen stays visible.
 
 ## Demo
 
@@ -86,25 +86,28 @@ Hosts the content inside the private canvas view of a secure `UITextField` to pr
 
 ### Android
 
-Applies `WindowManager.LayoutParams.FLAG_SECURE` to the activity window:
+Draws the content into a `SurfaceView` marked as secure, which the system leaves out of captures. The views themselves stay where they are, so touches, text input and accessibility work as usual:
 
-- **Screenshots**: Completely blocked system-wide
-- **Screen recording**: Entire screen appears black during recording
-- **Recent apps switcher**: Shows a black screen instead of app content
-- **Full-screen protection**: When enabled, the entire app window becomes secure
+- **Screenshots, screen recording and the recent apps switcher**: Only the `SecureView` component appears black. Some Android versions refuse to take a screenshot altogether
+- **Selective protection**: The rest of the screen remains visible
+
+Where that is not possible, the whole window is protected with `WindowManager.LayoutParams.FLAG_SECURE` instead, as long as the `SecureView` is on screen:
+
+- Android 9 and older
+- Content that draws on a surface of its own, like a video, a map, a camera or a `WebView`
+- A `SecureView` that is rotated or skewed, or larger than 4096 pixels
+- A `SecureView` that is translucent, on Android 13 and older
 
 ## Limitations
 
 ### iOS
 
-- **Component-level only**: Protection is limited to the specific `SecureView` component area, not the entire screen
 - **Undocumented behavior**: iOS has no public API to block screenshots, so verify the protection when a new iOS version comes out
 
 ### Android
 
-- **Full-screen only**: When enabled, the entire app screen becomes secure, not just the `SecureView` component
 - **Rooted devices**: Protection may be bypassed on rooted or modified devices
-- **System-level**: Applies to the entire activity window, affecting all content
+- **Backgrounds**: What is behind a `SecureView` is drawn again below its content. A video, a map or an input there appears black or incomplete, so give the `SecureView` a background of its own in that case
 
 ## Contributing
 
