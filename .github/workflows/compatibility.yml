@@ -21,11 +21,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { platform: android, react-native: 0.77.3, os: ubuntu-latest }
           - { platform: android, react-native: 0.81.6, os: ubuntu-latest }
           - { platform: android, react-native: 0.89.0, os: ubuntu-latest }
-          # React Native 0.77 does not build with Xcode 26
-          - { platform: ios-cocoapods, react-native: 0.77.3, os: macos-15 }
           - { platform: ios-cocoapods, react-native: 0.89.0, os: macos-latest }
           - { platform: ios-spm, react-native: 0.87.1, os: macos-latest }
           - { platform: ios-spm, react-native: 0.89.0, os: macos-latest }
