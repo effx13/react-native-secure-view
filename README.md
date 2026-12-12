@@ -4,9 +4,9 @@ Hide part of the screen from screenshots and screen recordings.
 
 Wrap sensitive content in `SecureView`. It looks normal on the device, but comes out blank in screenshots, recordings and the app switcher. The rest of the screen is captured as usual.
 
-| iOS                               | Android                                   |
-| --------------------------------- | ----------------------------------------- |
-| ![iOS Example](docs/ios-demo.gif) | ![Android Example](docs/android-demo.gif) |
+| iOS                                 | Android                                     |
+| ----------------------------------- | ------------------------------------------- |
+| ![iOS Example](assets/ios-demo.gif) | ![Android Example](assets/android-demo.gif) |
 
 ## Installation
 
