@@ -1,12 +1,12 @@
 # react-native-secure-view
 
-A React Native component that protects content from screenshots and screen recordings. Only the content you wrap is hidden; the rest of the screen stays visible.
+Hide part of the screen from screenshots and screen recordings.
 
-## Demo
+Wrap sensitive content in `SecureView`. It looks normal on the device, but comes out blank in screenshots, recordings and the app switcher. The rest of the screen is captured as usual.
 
-| iOS                                                                                             | Android                                                                                             |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| ![iOS Example](https://github.com/user-attachments/assets/5605124b-625b-423d-a8e7-6edd635dd11a) | ![Android Example](https://github.com/user-attachments/assets/b66825bc-adcd-4fe0-a1c5-f2f1107eeec5) |
+| iOS                                                                                             | Android                                   |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| ![iOS Example](https://github.com/user-attachments/assets/5605124b-625b-423d-a8e7-6edd635dd11a) | ![Android Example](docs/android-demo.gif) |
 
 ## Installation
 
@@ -14,109 +14,59 @@ A React Native component that protects content from screenshots and screen recor
 npm install react-native-secure-view
 ```
 
-On iOS, finish with the command for the dependency manager your app uses:
+Then, on iOS:
 
 ```sh
 npx react-native spm update  # Swift Package Manager (React Native 0.87+)
-npx pod-install              # CocoaPods
+npx pod-install              # or CocoaPods
 ```
 
-### Requirements
-
-- React Native 0.77 or newer, with the New Architecture enabled
+Requires React Native 0.77 or newer with the New Architecture.
 
 ## Usage
-
-Wrap the content you want to protect from screenshots and screen recordings:
 
 ```jsx
 import { SecureView } from 'react-native-secure-view';
 
-function App() {
+function CardNumber() {
   return (
-    <SecureView enable={true}>
-      <Text>This content is protected from screenshots</Text>
-      <Image source={require('./sensitive-image.png')} />
+    <SecureView>
+      <Text>1234 5678 9012 3456</Text>
     </SecureView>
   );
 }
 ```
 
-### Props
+`SecureView` behaves like a `View` and takes the same props and styles.
 
-| Prop     | Type      | Default | Description                             |
-| -------- | --------- | ------- | --------------------------------------- |
-| `enable` | `boolean` | `true`  | Enable or disable screenshot protection |
+| Prop     | Type      | Default | Description                           |
+| -------- | --------- | ------- | ------------------------------------- |
+| `enable` | `boolean` | `true`  | Turn protection on or off at any time |
 
-### Example
+## How it works
 
-```jsx
-import React, { useState } from 'react';
-import { View, Text, Button } from 'react-native';
-import { SecureView } from 'react-native-secure-view';
+**iOS** renders the content inside the layer of a secure text field, the same one that hides password input from captures.
 
-function App() {
-  const [secure, setSecure] = useState(true);
+**Android** (10 and newer) draws the content onto a secure `SurfaceView`, which the system leaves out of captures. The views stay where they are, so touch, text input and accessibility are unaffected.
 
-  return (
-    <View style={{ flex: 1 }}>
-      <Button
-        title={`Protection: ${secure ? 'ON' : 'OFF'}`}
-        onPress={() => setSecure(!secure)}
-      />
-
-      <SecureView enable={secure}>
-        <Text>Protected Content</Text>
-      </SecureView>
-    </View>
-  );
-}
-```
-
-## How It Works
-
-### iOS
-
-Hosts the content inside the private canvas view of a secure `UITextField` to provide component-level protection:
-
-- **Screenshots**: Only the `SecureView` component appears blank/hidden in the captured image
-- **Screen recording**: Only the `SecureView` component appears blank during recording (rest of the screen remains visible)
-- **Selective protection**: You can protect specific sensitive components while keeping other parts of your UI visible
-- Works by leveraging iOS's built-in secure text field behavior that hides content during capture
-
-### Android
-
-Draws the content into a `SurfaceView` marked as secure, which the system leaves out of captures. The views themselves stay where they are, so touches, text input and accessibility work as usual:
-
-- **Screenshots, screen recording and the recent apps switcher**: Only the `SecureView` component appears black. Some Android versions refuse to take a screenshot altogether
-- **Selective protection**: The rest of the screen remains visible
-
-Where that is not possible, the whole window is protected with `WindowManager.LayoutParams.FLAG_SECURE` instead, as long as the `SecureView` is on screen:
+In a few cases Android can't protect just the component, and the whole window is protected with `FLAG_SECURE` while the `SecureView` is on screen:
 
 - Android 9 and older
-- Content that draws on a surface of its own, like a video, a map, a camera or a `WebView`
-- A `SecureView` that is rotated or skewed, or larger than 4096 pixels
-- A `SecureView` that is translucent, on Android 13 and older
+- Content with a surface of its own: video, maps, camera, `WebView`
+- A `SecureView` that is rotated, skewed or larger than 4096 px
+- A translucent `SecureView` on Android 13 and older
 
 ## Limitations
 
-### iOS
-
-- **Undocumented behavior**: iOS has no public API to block screenshots, so verify the protection when a new iOS version comes out
-
-### Android
-
-- **Rooted devices**: Protection may be bypassed on rooted or modified devices
-- **Backgrounds**: What is behind a `SecureView` is drawn again below its content. A video, a map or an input there appears black or incomplete, so give the `SecureView` a background of its own in that case
+- Nothing stops someone from filming the screen with another device, or bypassing the system on a rooted or jailbroken one.
+- iOS has no public API for this. Check the protection when a new iOS version comes out.
+- On Android, what's behind a `SecureView` is redrawn underneath it. If that's a video, a map or a text input, it can show up black or incomplete there. Give the `SecureView` its own background to avoid this.
+- Some Android versions refuse to take a screenshot at all while a `SecureView` is on screen.
 
 ## Contributing
 
-See the [contributing guide](CONTRIBUTING.md) to learn how to contribute to the repository and the development workflow.
+See the [contributing guide](CONTRIBUTING.md).
 
 ## License
 
 MIT
-
----
-
-Made with [create-react-native-library](https://github.com/callstack/react-native-builder-bob)
