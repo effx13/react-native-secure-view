@@ -1,2 +1,4 @@
-export { default as SecureView } from './SecureViewNativeComponent';
-export * from './SecureViewNativeComponent';
+export {
+  default as SecureView,
+  type NativeProps as SecureViewProps,
+} from './SecureViewNativeComponent';

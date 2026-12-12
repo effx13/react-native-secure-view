@@ -1,0 +1,10 @@
+min_version = "2026.12.0"
+
+[tools]
+node = "24.24.0"
+pnpm = "12.29.0"
+hk = "2.16.0"
+java = "temurin-17"
+
+[hooks]
+postinstall = "hk install --mise"

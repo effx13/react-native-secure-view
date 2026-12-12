@@ -1,12 +1,12 @@
 # react-native-secure-view
 
-A React Native component that protects content from screenshots and screen recordings. On iOS, you can selectively protect specific components while keeping the rest of the screen visible. Android provides full-screen protection.
+Hide part of the screen from screenshots and screen recordings.
 
-## Demo
+Wrap sensitive content in `SecureView`. It looks normal on the device, but comes out blank in screenshots, recordings and the app switcher. The rest of the screen is captured as usual.
 
-| iOS                                                                                             | Android                                                                                             |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| ![iOS Example](https://github.com/user-attachments/assets/5605124b-625b-423d-a8e7-6edd635dd11a) | ![Android Example](https://github.com/user-attachments/assets/b66825bc-adcd-4fe0-a1c5-f2f1107eeec5) |
+| iOS                                 | Android                                     |
+| ----------------------------------- | ------------------------------------------- |
+| ![iOS Example](assets/ios-demo.gif) | ![Android Example](assets/android-demo.gif) |
 
 ## Installation
 
@@ -14,94 +14,59 @@ A React Native component that protects content from screenshots and screen recor
 npm install react-native-secure-view
 ```
 
-## Usage
+Then, on iOS:
 
-Wrap the content you want to protect from screenshots and screen recordings:
+```sh
+npx react-native spm update  # Swift Package Manager (React Native 0.87+)
+npx pod-install              # or CocoaPods
+```
+
+Requires React Native 0.77 or newer with the New Architecture.
+
+## Usage
 
 ```jsx
 import { SecureView } from 'react-native-secure-view';
 
-function App() {
+function CardNumber() {
   return (
-    <SecureView enable={true}>
-      <Text>This content is protected from screenshots</Text>
-      <Image source={require('./sensitive-image.png')} />
+    <SecureView>
+      <Text>1234 5678 9012 3456</Text>
     </SecureView>
   );
 }
 ```
 
-### Props
+`SecureView` behaves like a `View` and takes the same props and styles.
 
-| Prop     | Type      | Default | Description                             |
-| -------- | --------- | ------- | --------------------------------------- |
-| `enable` | `boolean` | `true`  | Enable or disable screenshot protection |
+| Prop     | Type      | Default | Description                           |
+| -------- | --------- | ------- | ------------------------------------- |
+| `enable` | `boolean` | `true`  | Turn protection on or off at any time |
 
-### Example
+## How it works
 
-```jsx
-import React, { useState } from 'react';
-import { View, Text, Button } from 'react-native';
-import { SecureView } from 'react-native-secure-view';
+**iOS** renders the content inside the layer of a secure text field, the same one that hides password input from captures.
 
-function App() {
-  const [secure, setSecure] = useState(true);
+**Android** (10 and newer) draws the content onto a secure `SurfaceView`, which the system leaves out of captures. The views stay where they are, so touch, text input and accessibility are unaffected.
 
-  return (
-    <View style={{ flex: 1 }}>
-      <Button
-        title={`Protection: ${secure ? 'ON' : 'OFF'}`}
-        onPress={() => setSecure(!secure)}
-      />
+In a few cases Android can't protect just the component, and the whole window is protected with `FLAG_SECURE` while the `SecureView` is on screen:
 
-      <SecureView enable={secure}>
-        <Text>Protected Content</Text>
-      </SecureView>
-    </View>
-  );
-}
-```
-
-## How It Works
-
-### iOS
-
-Uses `UITextField` with `secureTextEntry` property to provide component-level protection:
-
-- **Screenshots**: Only the `SecureView` component appears blank/hidden in the captured image
-- **Screen recording**: Only the `SecureView` component appears blank during recording (rest of the screen remains visible)
-- **Selective protection**: You can protect specific sensitive components while keeping other parts of your UI visible
-- Works by leveraging iOS's built-in secure text field behavior that hides content during capture
-
-### Android
-
-Applies `WindowManager.LayoutParams.FLAG_SECURE` to the activity window:
-
-- **Screenshots**: Completely blocked system-wide
-- **Screen recording**: Entire screen appears black during recording
-- **Recent apps switcher**: Shows a black screen instead of app content
-- **Full-screen protection**: When enabled, the entire app window becomes secure
+- Android 9 and older
+- Content with a surface of its own: video, maps, camera, `WebView`
+- A `SecureView` that is rotated, skewed or larger than 4096 px
+- A translucent `SecureView` on Android 13 and older
 
 ## Limitations
 
-### iOS
-
-- **Component-level only**: Protection is limited to the specific `SecureView` component area, not the entire screen
-
-### Android
-
-- **Full-screen only**: When enabled, the entire app screen becomes secure, not just the `SecureView` component
-- **Rooted devices**: Protection may be bypassed on rooted or modified devices
-- **System-level**: Applies to the entire activity window, affecting all content
+- Nothing stops someone from filming the screen with another device, or bypassing the system on a rooted or jailbroken one.
+- iOS has no public API for this. Check the protection when a new iOS version comes out.
+- On Android, what's behind a `SecureView` is redrawn underneath it. If that's a video, a map or a text input, it can show up black or incomplete there. Give the `SecureView` its own background to avoid this.
+- Some Android versions refuse to take a screenshot at all while a `SecureView` is on screen.
 
 ## Contributing
 
-See the [contributing guide](CONTRIBUTING.md) to learn how to contribute to the repository and the development workflow.
+See the [contributing guide](CONTRIBUTING.md).
 
 ## License
 
 MIT
-
----
-
-Made with [create-react-native-library](https://github.com/callstack/react-native-builder-bob)
